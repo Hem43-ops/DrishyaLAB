@@ -1,6 +1,7 @@
 import pickle
 import pandas as pd
 from backend.config import Config
+from ml_engine.poster import fetch_poster_url
 
 _artifacts = None
 

@@ -98,6 +98,38 @@ body {
   letter-spacing: 0.02em;
 }
 
+.day-story-form {
+  display: flex;
+  gap: 10px;
+  max-width: 680px;
+  margin-bottom: 18px;
+}
+.day-story-form input {
+  flex: 1;
+  padding: 13px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+  font-size: 0.96rem;
+  outline: none;
+}
+.day-story-form input:focus {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.12);
+}
+.day-story-form button {
+  padding: 13px 22px;
+  border-radius: 6px;
+  border: none;
+  background: var(--accent);
+  color: var(--text);
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.day-story-form button:hover { background: #f40612; }
+
 @media (max-width: 640px) {
   .navbar, .hero, .catalog { padding-left: 20px; padding-right: 20px; }
 }

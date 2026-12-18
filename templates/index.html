@@ -7,7 +7,15 @@
     <p class="subtitle">
       Pick your current state of mind and get a balanced mix of Hindi, Nepali, and English cinema.
     </p>
-
+     <form class="day-story-form" id="dayStoryForm">
+  <input
+    type="text"
+    id="dayStoryInput"
+    placeholder="How was your day? e.g. exhausted after exams, need a comforting laugh..."
+    autocomplete="off"
+  />
+  <button type="submit">Find My Vibe</button>
+</form>
     <div class="mood-bar" id="moodBar">
       {% for mood in moods %}
         <button
