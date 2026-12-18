@@ -91,6 +91,12 @@ body {
   grid-column: 1 / -1; padding: 40px; text-align: center;
   background: var(--surface); border-radius: 10px; color: var(--muted);
 }
+.match-tag {
+  color: #46d369;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
 
 @media (max-width: 640px) {
   .navbar, .hero, .catalog { padding-left: 20px; padding-right: 20px; }

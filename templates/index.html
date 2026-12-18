@@ -32,9 +32,9 @@
     {% for movie in initial_movies %}
       <article class="movie-card">
         <div class="card-top">
-          <span class="lang-tag">{{ movie.language }}</span>
-          <span class="vibe-tag">{{ movie.mood_label }}</span>
-        </div>
+  <span class="lang-tag">{{ movie.language }}</span>
+  <span class="match-tag">{{ movie.match_score }}% Match</span>
+</div>
         <h3>{{ movie.title }}</h3>
         <p>{{ movie.overview }}</p>
       </article>

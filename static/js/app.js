@@ -27,9 +27,9 @@ async function loadRecommendations() {
         (m) => `
       <article class="movie-card">
         <div class="card-top">
-          <span class="lang-tag">${m.language}</span>
-          <span class="vibe-tag">${m.mood_label}</span>
-        </div>
+  <span class="lang-tag">${m.language}</span>
+  <span class="match-tag">${m.match_score}% Match</span>
+</div>
         <h3>${m.title}</h3>
         <p>${m.overview}</p>
       </article>`
