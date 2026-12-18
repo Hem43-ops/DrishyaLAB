@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <p class="eyebrow">AI MOOD CURATION</p>
+    <h1>Movies that match<br />how you actually feel.</h1>
+    <p class="subtitle">
+      Pick your current state of mind and get a balanced mix of Hindi, Nepali, and English cinema.
+    </p>
+
+    <div class="mood-bar" id="moodBar">
+      {% for mood in moods %}
+        <button
+          class="mood-pill {% if loop.first %}active{% endif %}"
+          data-mood="{{ mood }}"
+        >
+          {{ mood.capitalize() }}
+        </button>
+      {% endfor %}
+      <button class="shuffle-btn" id="shuffleBtn">↻ Shuffle</button>
+    </div>
+  </div>
+</section>
+
+<main class="catalog">
+  <div class="section-header">
+    <h2 id="rowTitle">Curated for when you're feeling <span>{{ moods[0].capitalize() }}</span></h2>
+    <span class="count-badge" id="countBadge">{{ initial_movies|length }} titles</span>
+  </div>
+
+  <div class="movie-grid" id="movieGrid" data-default-mood="{{ moods[0] }}">
+    {% for movie in initial_movies %}
+      <article class="movie-card">
+        <div class="card-top">
+          <span class="lang-tag">{{ movie.language }}</span>
+          <span class="vibe-tag">{{ movie.mood_label }}</span>
+        </div>
+        <h3>{{ movie.title }}</h3>
+        <p>{{ movie.overview }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

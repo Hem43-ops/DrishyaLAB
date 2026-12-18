@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DrishyaLAB — Mood-First Movie Discovery</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">DRISHYA<span>LAB</span></div>
+    <nav class="lang-filter" id="langFilter">
+      <button class="lang-btn active" data-lang="All">All</button>
+      <button class="lang-btn" data-lang="hi">HI</button>
+      <button class="lang-btn" data-lang="ne">NE</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+    </nav>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
