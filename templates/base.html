@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DrishyaLAB — Mood-First Movie Discovery</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+    <div class="brand">DRISHYA<span>LAB</span></div>
+
+    <div class="nav-right-controls" style="display:flex; align-items:center; gap:12px; margin-left:auto; flex-wrap:wrap;">
+      <div class="search-bar-wrap">
+        <input
+          type="text"
+          id="movieSearchInput"
+          placeholder="Search titles..."
+          autocomplete="off"
+        />
+        <button type="button" id="movieSearchBtn" title="Search" aria-label="Search movies">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="genre-filter-wrap">
+        <select id="genreSelect" aria-label="Filter by genre">
+          <option value="All">All Genres</option>
+          <option value="Action">Action</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Animation">Animation</option>
+          <option value="Comedy">Comedy</option>
+          <option value="Crime">Crime</option>
+          <option value="Drama">Drama</option>
+          <option value="Family">Family</option>
+          <option value="Fantasy">Fantasy</option>
+          <option value="Horror">Horror</option>
+          <option value="Music">Music</option>
+          <option value="Mystery">Mystery</option>
+          <option value="Romance">Romance</option>
+          <option value="Science Fiction">Sci-Fi</option>
+          <option value="Thriller">Thriller</option>
+          <option value="War">War</option>
+          <option value="Western">Western</option>
+        </select>
+      </div>
+
+      
+
+      <div class="media-toggle" id="mediaToggle">
+        <button type="button" class="type-btn active" data-type="all">All</button>
+        <button type="button" class="type-btn" data-type="movie">Movies</button>
+        <button type="button" class="type-btn" data-type="tv">Series</button>
+      </div>
+
+      <nav class="lang-filter" id="langFilter">
+        <button type="button" class="lang-btn active" data-lang="All">All</button>
+        <button type="button" class="lang-btn" data-lang="hi">HI</button>
+        <button type="button" class="lang-btn" data-lang="ne">NE</button>
+        <button type="button" class="lang-btn" data-lang="en">EN</button>
+      </nav>
+    </div>
+  </header>
+
+  {% block content %}{% endblock %}
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

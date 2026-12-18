@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+    <p class="eyebrow">AI MOOD CURATION</p>
+    <h1>Movies that match<br />how you actually feel.</h1>
+    <p class="subtitle">
+      Pick your current state of mind and get a balanced mix of Hindi, Nepali, and English cinema.
+    </p>
+
+    <form class="day-story-form" id="dayStoryForm">
+      <input
+        type="text"
+        id="dayStoryInput"
+        placeholder="How was your day? e.g. exhausted after exams, need a comforting laugh..."
+        autocomplete="off"
+      />
+      <button type="submit">Find My Vibe</button>
+    </form>
+
+    <div class="mood-bar" id="moodBar">
+      <button type="button" class="mood-pill" data-mood="all">All Vibes</button>
+      {% for mood in moods %}
+        <button
+          type="button"
+          class="mood-pill {% if loop.first %}active{% endif %}"
+          data-mood="{{ mood }}"
+        >
+          {{ mood.capitalize() }}
+        </button>
+      {% endfor %}
+      <button type="button" class="shuffle-btn" id="shuffleBtn">↻ Shuffle</button>
+    </div>
+  </div>
+</section>
+
+<main class="catalog">
+  <div class="section-header">
+    <h2 id="rowTitle">
+      Curated for when you're feeling
+      <span>{{ moods[0].capitalize() if moods else "Good" }}</span>
+    </h2>
+    <span class="count-badge" id="countBadge">{{ initial_movies|length }} titles</span>
+  </div>
+
+  <div class="movie-grid" id="movieGrid" data-default-mood="{{ moods[0] if moods else 'stressed' }}">
+    {% for movie in initial_movies %}
+      <article
+        class="movie-card"
+        data-movie-id="{{ movie.movie_id }}"
+        data-media-type="{{ movie.media_type or 'movie' }}"
+      >
+        {% if movie.poster_url %}
+          <img class="movie-poster" src="{{ movie.poster_url }}" alt="{{ movie.title }}" loading="lazy" />
+        {% else %}
+          <div class="poster-fallback">{{ movie.title[0] }}</div>
+        {% endif %}
+        <div class="card-body">
+          <div class="card-top">
+            <span class="lang-tag">{{ movie.language }}</span>
+            <span class="match-tag">{{ movie.match_score }}% Match</span>
+          </div>
+          <h3>{{ movie.title }}</h3>
+          <p>{{ movie.overview }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</main>
+
+<!-- Movie & Series Detail, Cast & Rating Modal -->
+<div class="modal-backdrop" id="movieModal" hidden>
+  <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close modal">&times;</button>
+    <div class="modal-layout">
+      <div class="modal-poster-wrap">
+        <img id="modalPoster" src="" alt="" />
+        <div id="modalPosterFallback" class="poster-fallback" hidden></div>
+      </div>
+      <div class="modal-info">
+        <div class="card-top">
+          <span class="lang-tag" id="modalLang">EN</span>
+          <span class="match-tag" id="modalGenres">Drama</span>
+        </div>
+        <h2 id="modalTitle">Title</h2>
+        <p id="modalOverview" class="modal-overview"></p>
+
+        <div class="cast-section" id="modalCastSection" hidden>
+          <h4 class="cast-heading">Top Cast</h4>
+          <div class="cast-grid" id="modalCastGrid"></div>
+        </div>
+
+        <div class="rating-box">
+          <label class="rating-label">Your Rating</label>
+          <div class="star-row" id="modalStars">
+            <button type="button" class="star-btn" data-star="1">★</button>
+            <button type="button" class="star-btn" data-star="2">★</button>
+            <button type="button" class="star-btn" data-star="3">★</button>
+            <button type="button" class="star-btn" data-star="4">★</button>
+            <button type="button" class="star-btn" data-star="5">★</button>
+          </div>
+          <textarea
+            id="modalNote"
+            rows="2"
+            placeholder="Quick watch note (optional)..."
+          ></textarea>
+          <div class="rating-actions">
+            <button type="button" id="saveRatingBtn">Save Rating</button>
+            <span id="ratingStatus" class="rating-status"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
