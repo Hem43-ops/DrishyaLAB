@@ -113,17 +113,21 @@ def recommend_movies(
 
     state = (life_state or "").strip().lower()
     raw_query = (query_text or "").strip()
+    has_genre = bool(genre and genre.strip().lower() != "all")
 
     if raw_query:
         raw_vec = normalize(svd.transform(tfidf.transform([raw_query])))
         q_vec = apply_relief_mapping(raw_query, raw_vec, tfidf, svd)
         predicted_cluster = int(kmeans.predict(q_vec)[0])
         target_clusters = [predicted_cluster]
-    else:
-        if state and state in life_state_map:
-            target_clusters = life_state_map[state]
+    elif state in ("", "all") or has_genre:
+        target_clusters = list(range(kmeans.n_clusters))
+        if has_genre:
+            q_vec = normalize(svd.transform(tfidf.transform([genre])))
         else:
-            target_clusters = list(range(kmeans.n_clusters))
+            q_vec = normalize(kmeans.cluster_centers_[target_clusters].mean(axis=0, keepdims=True))
+    else:
+        target_clusters = life_state_map.get(state, list(range(kmeans.n_clusters)))
         q_vec = normalize(kmeans.cluster_centers_[target_clusters].mean(axis=0, keepdims=True))
 
     scores = cosine_similarity(q_vec, latent_matrix).flatten()
@@ -131,41 +135,47 @@ def recommend_movies(
     pool = all_movies.copy()
     pool["similarity"] = scores
 
-    # Support both old ('mood_cluster') and V2 ('cluster') column names
-    cluster_col = "mood_cluster" if "mood_cluster" in pool.columns else "cluster"
-    pool = pool[pool[cluster_col].isin(target_clusters)]
+    # 1. Genre filter across the full catalog (with aliases)
+    if has_genre:
+        g_raw = genre.strip().lower()
+        aliases = [g_raw]
+        if g_raw in ("science fiction", "sci-fi", "scifi"):
+            aliases = ["science fiction", "sci-fi", "scifi", "space", "time travel"]
+        elif g_raw in ("romance", "love"):
+            aliases = ["romance", "love", "romantic"]
 
-    if pool.empty:
-        pool = all_movies.copy()
-        pool["similarity"] = scores
+        genre_col = "genres" if "genres" in pool.columns else ("tags" if "tags" in pool.columns else None)
+        if genre_col:
+            col_text = pool[genre_col].fillna("").astype(str).str.lower()
+            mask = col_text.apply(lambda t: any(a in t for a in aliases))
+            if mask.any():
+                pool = pool[mask]
 
-    # Optional genre filter
-    if genre and genre.strip().lower() != "all":
-        g_lower = genre.strip().lower()
-        if "genres" in pool.columns:
-            genre_filtered = pool[pool["genres"].fillna("").astype(str).str.lower().str.contains(g_lower, regex=False)]
-        elif "tags" in pool.columns:
-            genre_filtered = pool[pool["tags"].fillna("").astype(str).str.lower().str.contains(g_lower, regex=False)]
-        else:
-            genre_filtered = pool
-        if not genre_filtered.empty:
-            pool = genre_filtered
+    # 2. Prefer V2 'cluster' column; only restrict by cluster for specific moods with no genre override
+    cluster_col = "cluster" if "cluster" in pool.columns else "mood_cluster"
+    if not has_genre and state not in ("", "all"):
+        mood_pool = pool[pool[cluster_col].isin(target_clusters)]
+        if not mood_pool.empty:
+            pool = mood_pool
 
+    # 3. Sample from a top-candidate pool so Shuffle returns fresh picks
     if language and language != "All":
         pool = pool[pool["language"] == language]
-        picks = pool.sort_values("similarity", ascending=False).head(top_n)
+        candidates = pool.sort_values("similarity", ascending=False).head(max(top_n * 4, 30))
+        picks = candidates.sample(n=min(top_n, len(candidates))).sort_values("similarity", ascending=False)
     else:
         parts = []
         per_lang = max(1, top_n // 3)
         for lang in ["hi", "ne", "en"]:
             sub = pool[pool["language"] == lang]
             if not sub.empty:
-                parts.append(sub.sort_values("similarity", ascending=False).head(per_lang))
-        picks = (
-            pd.concat(parts).sort_values("similarity", ascending=False).head(top_n)
-            if parts
-            else pool.sort_values("similarity", ascending=False).head(top_n)
-        )
+                candidates = sub.sort_values("similarity", ascending=False).head(max(per_lang * 4, 15))
+                parts.append(candidates.sample(n=min(per_lang, len(candidates))))
+        if parts:
+            picks = pd.concat(parts).sort_values("similarity", ascending=False).head(top_n)
+        else:
+            candidates = pool.sort_values("similarity", ascending=False).head(max(top_n * 4, 30))
+            picks = candidates.sample(n=min(top_n, len(candidates))).sort_values("similarity", ascending=False)
 
     if picks.empty:
         return []
@@ -195,7 +205,7 @@ def search_movies(query: str, limit: int = 12):
     if matches.empty:
         return []
 
-    cluster_col = "mood_cluster" if "mood_cluster" in matches.columns else "cluster"
+    cluster_col = "cluster" if "cluster" in matches.columns else "mood_cluster"
     matches["mood_label"] = matches[cluster_col].map(cluster_labels).fillna("Curated Pick")
 
     return [_format_movie_row(row, similarity_score=None) for _, row in matches.iterrows()]
