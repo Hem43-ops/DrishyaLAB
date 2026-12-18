@@ -101,7 +101,7 @@ def recommend_movies(life_state: str, language: str = "All", top_n: int = 9, que
             "language": str(row["language"]).upper(),
             "mood_label": str(row["mood_label"]),
             "match_score": int(round(max(0.0, min(1.0, score)) * 100)),
-            "poster_url": fetch_poster_url(int(row["movie_id"])),
+            "poster_url": fetch_poster_url(str(row["title"]), int(row["movie_id"])),
             "overview": overview[:180] + ("..." if len(overview) > 180 else ""),
         })
     return results
