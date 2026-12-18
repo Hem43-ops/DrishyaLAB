@@ -39,13 +39,20 @@
   <div class="movie-grid" id="movieGrid" data-default-mood="{{ moods[0] }}">
     {% for movie in initial_movies %}
       <article class="movie-card">
-        <div class="card-top">
-  <span class="lang-tag">{{ movie.language }}</span>
-  <span class="match-tag">{{ movie.match_score }}% Match</span>
-</div>
-        <h3>{{ movie.title }}</h3>
-        <p>{{ movie.overview }}</p>
-      </article>
+  {% if movie.poster_url %}
+    <img class="movie-poster" src="{{ movie.poster_url }}" alt="{{ movie.title }}" loading="lazy" />
+  {% else %}
+    <div class="poster-fallback">{{ movie.title[0] }}</div>
+  {% endif %}
+  <div class="card-body">
+    <div class="card-top">
+      <span class="lang-tag">{{ movie.language }}</span>
+      <span class="match-tag">{{ movie.match_score }}% Match</span>
+    </div>
+    <h3>{{ movie.title }}</h3>
+    <p>{{ movie.overview }}</p>
+  </div>
+</article>
     {% endfor %}
   </div>
 </main>

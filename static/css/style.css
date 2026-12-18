@@ -130,6 +130,36 @@ body {
 }
 .day-story-form button:hover { background: #f40612; }
 
+.movie-card {
+  padding: 0;
+  overflow: hidden;
+  gap: 0;
+}
+.movie-poster {
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  display: block;
+  background: #111;
+}
+.poster-fallback {
+  width: 100%;
+  height: 360px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #2b0f12 0%, #1a1a1a 100%);
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 4rem;
+  font-weight: 900;
+}
+.card-body {
+  padding: 16px 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 @media (max-width: 640px) {
   .navbar, .hero, .catalog { padding-left: 20px; padding-right: 20px; }
 }

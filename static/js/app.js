@@ -38,12 +38,19 @@ async function loadRecommendations() {
       .map(
         (m) => `
       <article class="movie-card">
-        <div class="card-top">
-          <span class="lang-tag">${m.language}</span>
-          <span class="match-tag">${m.match_score}% Match</span>
+        ${
+          m.poster_url
+            ? `<img class="movie-poster" src="${m.poster_url}" alt="${m.title}" loading="lazy" />`
+            : `<div class="poster-fallback">${m.title.charAt(0)}</div>`
+        }
+        <div class="card-body">
+          <div class="card-top">
+            <span class="lang-tag">${m.language}</span>
+            <span class="match-tag">${m.match_score}% Match</span>
+          </div>
+          <h3>${m.title}</h3>
+          <p>${m.overview}</p>
         </div>
-        <h3>${m.title}</h3>
-        <p>${m.overview}</p>
       </article>`
       )
       .join("");
