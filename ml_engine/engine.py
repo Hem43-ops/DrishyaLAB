@@ -4,6 +4,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import normalize
 from backend.config import Config
 from ml_engine.poster import fetch_poster_url
+from ml_engine.relief_mapper import apply_relief_mapping
 
 _artifacts = None
 _latent_matrix = None
@@ -49,7 +50,8 @@ def recommend_movies(life_state: str, language: str = "All", top_n: int = 9, que
     raw_query = (query_text or "").strip()
 
     if raw_query:
-        q_vec = normalize(svd.transform(tfidf.transform([raw_query])))
+        raw_vec = normalize(svd.transform(tfidf.transform([raw_query])))
+        q_vec = apply_relief_mapping(raw_query, raw_vec, tfidf, svd)
         predicted_cluster = int(kmeans.predict(q_vec)[0])
         target_clusters = [predicted_cluster]
     else:
