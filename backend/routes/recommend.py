@@ -18,15 +18,15 @@ def recommend():
 
     pool_size = top_n * 3 if media_type != "all" else top_n
     if media_type == "tv":
-            movies = get_tv_series(language=lang, genre=genre, top_n=top_n)
-            return jsonify({
-                "mood": mood,
-                "lang": lang,
-                "genre": genre,
-                "type": media_type,
-                "q": query_text,
-                "movies": movies,
-            })
+        movies = get_tv_series(language=lang, genre=genre, mood=mood, top_n=top_n)
+        return jsonify({
+            "mood": mood,
+            "lang": lang,
+            "genre": genre,
+            "type": media_type,
+            "q": query_text,
+            "movies": movies,
+        })
     movies = recommend_movies(
         mood,
         language=lang,
