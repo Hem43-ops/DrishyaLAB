@@ -1,6 +1,6 @@
 import pandas as pd
 from flask import Blueprint, jsonify, request
-from ml_engine.engine import load_pipeline
+from ml_engine.engine import load_pipeline, _format_movie_row
 
 movies_bp = Blueprint("movies", __name__, url_prefix="/api")
 
@@ -22,6 +22,19 @@ def api_movie_detail(movie_id):
         return jsonify({"error": "Title not found"}), 404
 
     m = row.iloc[0]
+
+    formatted = _format_movie_row(m)
+    def clean(val,default=" "):
+        return default if pd.isna(val) else str(val)
+
+    return jsonify({
+        **formatted,
+        "genres": clean(m.get("genres") or m.get("genre"), ""),
+        "media_type": clean(m.get("media_type"), media_type),
+        "cast": [],
+        "user_rating": 0,
+        "user_note": "",
+    })
 
     def clean(val, default=""):
         if pd.isna(val):

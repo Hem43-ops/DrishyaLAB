@@ -30,6 +30,7 @@ const starButtons = document.querySelectorAll(".star-btn");
 const saveRatingBtn = document.getElementById("saveRatingBtn");
 const ratingStatus = document.getElementById("ratingStatus");
 
+
 let currentMood = movieGrid.dataset.defaultMood || "stressed";
 let currentLang = "All";
 let currentGenre = "All";
@@ -118,17 +119,24 @@ async function openMovieModal(movieId, mediaType = "movie") {
     modalOverview.textContent = data.overview || "";
     modalNote.value = data.user_note || "";
     updateStarUI(activeRating);
-
-    if (data.poster_url) {
-      modalPoster.src = data.poster_url;
-      modalPoster.alt = data.title;
-      modalPoster.hidden = false;
-      modalPosterFallback.hidden = true;
-    } else {
-      modalPoster.hidden = true;
-      modalPosterFallback.textContent = data.title.charAt(0);
-      modalPosterFallback.hidden = false;
-    }
+    
+    const cardImg = document.querySelector(`.movie-card[data-movie-id="${activeMovieId}"] img.movie-poster`);
+    const bestPoster = data.poster_url || (cardImg ? cardImg.src : null);
+    if (bestPoster) {
+  modalPoster.onerror = () => {
+    modalPoster.hidden = true;
+    modalPosterFallback.textContent = (data.title || "?").charAt(0);
+    modalPosterFallback.hidden = false;
+  };
+  modalPoster.src = bestPoster;
+  modalPoster.alt = data.title || "Poster";
+  modalPoster.hidden = false;
+  modalPosterFallback.hidden = true;
+} else {
+  modalPoster.hidden = true;
+  modalPosterFallback.textContent = (data.title || "?").charAt(0);
+  modalPosterFallback.hidden = false;
+}
 
     if (modalCastSection && modalCastGrid && data.cast && data.cast.length) {
       modalCastGrid.innerHTML = data.cast

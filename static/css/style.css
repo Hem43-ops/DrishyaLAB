@@ -242,15 +242,17 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 8px;
   padding: 6px 10px;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   display: flex;
   flex-direction: column;
 }
 
 .cast-chip span {
-  color: #9ca3af;
-  font-size: 0.72rem;
+  color: #94a3b8;
+  font-size: 0.75rem;
 }
+
+
 
 /* === Details Modal === */
 .modal-overlay {
@@ -303,6 +305,7 @@ body {
 
 .modal-close:hover {
   color: rgba(255, 255, 255, 0.18);
+  color:#fff;
 }
 
 .modal-body {
@@ -318,6 +321,15 @@ body {
   object-fit: cover;
   border-radius: 10px;
   background: #1f2230;
+}
+.modal-poster-wrap [hidden],
+#modalPoster[hidden],
+#modalPosterFallback[hidden] {
+  display: none !important;
+}
+
+.modal-info .card-top {
+  padding-right: 42px;
 }
 
 .modal-meta {
@@ -415,11 +427,23 @@ body {
 }
 
 /* === Star Rating === */
-.rating-box {
-  display: flex;
-  align-items: center;
+.rating-box{
+  border-top: 1px solid rgba(255,255,255,0.1);
+  padding-top:14px;
+  display:flex;
+  flex-direction: column;
   gap: 10px;
-  flex-wrap: wrap;
+}
+
+.rating-label{
+  font-size:0.85rem;
+  color:#94a3b8;
+  font-weight:600;
+}
+
+.star-row{
+  display:flex;
+  gap:6px;
 }
 
 .star-rating {
@@ -427,16 +451,20 @@ body {
   gap: 4px;
 }
 
+.star-btn,
 .star-rating button {
   background: transparent;
   border: none;
-  font-size: 1.5rem;
-  color: #4b5563;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: #475569;
   cursor: pointer;
-  padding: 0 2px;
+  padding: 2px 4px;
   transition: color 0.15s ease, transform 0.15s ease;
 }
 
+.star-btn.active,
+.star-btn:hover,
 .star-rating button.active,
 .star-rating button:hover {
   color: #facc15;
@@ -445,7 +473,49 @@ body {
 
 .rating-status {
   font-size: 0.85rem;
-  color: #9ca3af;
+  color: #4ade80;
+}
+
+.rating-actions{
+  display: flex;
+  align-items:center;
+  gap:12px;
+}
+
+#saveRatingBtn{
+  background:#e11d48;
+  color:#fff;
+  border:none;
+  border-radius: 8px;
+  padding: 9px 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+#saveRatingBtn:hover {
+  background: #be123c;
+}
+
+#modalNote {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f1f5f9;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  resize: vertical;
+  outline: none;
+}
+
+#modalNote::placeholder {
+  color: #94a3b8;
+}
+
+#modalNote:focus {
+  border-color: #ef4444;
 }
 
 /* === Footer === */
@@ -527,4 +597,14 @@ body {
 
 @media (max-width: 640px) {
   .navbar, .hero, .catalog { padding-left: 20px; padding-right: 20px; }
+}
+
+@media (max-width: 640px) {
+  .modal-layout {
+    grid-template-columns: 1fr;
+  }
+  .modal-poster-wrap {
+    max-width: 180px;
+    margin: 0 auto;
+  }
 }
