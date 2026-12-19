@@ -1,4 +1,6 @@
 import pickle
+import os
+import requests
 import pandas as pd
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import normalize
@@ -186,6 +188,57 @@ def recommend_movies(
     return [_format_movie_row(row, row["similarity"]) for _, row in picks.iterrows()]
 
 
+
+_tv_cache = None
+def get_tv_series(language: str = "All", genre: str = "All", top_n: int = 9):
+    """Fetch trending TV series once from TMDB and cache in memory."""
+    global _tv_cache
+    if _tv_cache is None:
+        api_key = getattr(Config, "TMDB_API_KEY", None) or os.getenv("TMDB_API_KEY")
+        if not api_key:
+            print("Warning: TMDB_API_KEY not found; returning empty TV list.")
+            return []
+
+        url = "https://api.themoviedb.org/3/trending/tv/week"
+        try:
+            res = requests.get(
+                url,
+                params={"api_key": api_key, "language": "en-US"},
+                timeout=8,
+            )
+            res.raise_for_status()
+            results = res.json().get("results", [])
+        except Exception as e:
+            print("TMDB TV fetch failed:", e)
+            return []
+
+        _tv_cache = []
+        for s in results:
+            poster = (
+                f"https://image.tmdb.org/t/p/w500{s['poster_path']}"
+                if s.get("poster_path")
+                else None
+            )
+            overview = s.get("overview") or "No description available."
+            _tv_cache.append({
+                "movie_id": int(s["id"]),
+                "title": s.get("name", "Untitled"),
+                "language": (s.get("original_language") or "en").upper(),
+                "mood_label": "Trending TV",
+                "match_score": None,
+                "poster_url": poster,
+                "overview": overview,
+                "media_type": "tv",
+            })
+
+    series = _tv_cache
+    if language and language != "All":
+        series = [
+            s for s in series
+            if s["language"].lower() == language.lower()[:2]
+        ]
+
+    return series[:top_n]
 def search_movies(query: str, limit: int = 12):
     """Case-insensitive substring search by movie title."""
     artifacts, _ = load_pipeline()

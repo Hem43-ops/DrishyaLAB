@@ -9,23 +9,36 @@ def recommend():
     mood = request.args.get("mood", "stressed")
     lang = request.args.get("lang", "All")
     genre = request.args.get("genre", "All")
+    media_type = request.args.get("type", "all").lower()
     query_text = request.args.get("q", "").strip()
     try:
         top_n = max(3, min(18, int(request.args.get("top_n", 9))))
     except ValueError:
         top_n = 9
 
+    pool_size = top_n * 3 if media_type != "all" else top_n
+
     movies = recommend_movies(
         mood,
         language=lang,
         genre=genre,
-        top_n=top_n,
+        top_n=pool_size,
         query_text=query_text,
     )
+
+    if media_type in ("movie", "tv"):
+        movies = [
+            m for m in movies
+            if str(m.get("media_type", "movie")).lower() == media_type
+        ]
+
+    movies = movies[:top_n]
+
     return jsonify({
         "mood": mood,
         "lang": lang,
         "genre": genre,
+        "type": media_type,
         "q": query_text,
         "movies": movies,
     })
