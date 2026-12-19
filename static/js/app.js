@@ -14,7 +14,7 @@ const subGenreSelect = document.getElementById("subGenreSelect");
 const movieSearchInput = document.getElementById("movieSearchInput");
 const movieSearchBtn = document.getElementById("movieSearchBtn");
 
-// Modal elements
+// Modal elements (single modal: #movieModal)
 const movieModal = document.getElementById("movieModal");
 const modalCloseBtn = document.getElementById("modalCloseBtn");
 const modalPoster = document.getElementById("modalPoster");
@@ -94,51 +94,60 @@ async function openMovieModal(movieId, mediaType = "movie") {
 
   activeMovieId = Number(movieId);
   ratingStatus.textContent = "";
-  movieModal.hidden = false;
-  document.body.style.overflow = "hidden";
 
   if (modalCastSection) modalCastSection.hidden = true;
   if (modalCastGrid) modalCastGrid.innerHTML = "";
 
-  const res = await fetch(`/api/movie/${activeMovieId}?type=${encodeURIComponent(mediaType)}`);
-  if (!res.ok) {
-    modalTitle.textContent = "Could not load details";
-    return;
-  }
-  const data = await res.json();
+  try {
+    const res = await fetch(
+      `/api/movie/${activeMovieId}?type=${encodeURIComponent(mediaType)}`
+    );
+    if (!res.ok) {
+      console.error("Failed to load movie details:", res.status);
+      return;
+    }
+    const data = await res.json();
 
-  activeMovieTitle = data.title;
-  activeRating = data.user_rating || 0;
+    activeMovieTitle = data.title;
+    activeRating = data.user_rating || 0;
 
-  modalTitle.textContent = data.title;
-  modalLang.textContent = data.language || "EN";
-  modalGenres.textContent = data.genres || (mediaType === "tv" ? "TV Series" : "Curated");
-  modalOverview.textContent = data.overview || "";
-  modalNote.value = data.user_note || "";
-  updateStarUI(activeRating);
+    modalTitle.textContent = data.title;
+    modalLang.textContent = data.language || "EN";
+    modalGenres.textContent =
+      data.genres || (mediaType === "tv" ? "TV Series" : "Curated");
+    modalOverview.textContent = data.overview || "";
+    modalNote.value = data.user_note || "";
+    updateStarUI(activeRating);
 
-  if (data.poster_url) {
-    modalPoster.src = data.poster_url;
-    modalPoster.alt = data.title;
-    modalPoster.hidden = false;
-    modalPosterFallback.hidden = true;
-  } else {
-    modalPoster.hidden = true;
-    modalPosterFallback.textContent = data.title.charAt(0);
-    modalPosterFallback.hidden = false;
-  }
+    if (data.poster_url) {
+      modalPoster.src = data.poster_url;
+      modalPoster.alt = data.title;
+      modalPoster.hidden = false;
+      modalPosterFallback.hidden = true;
+    } else {
+      modalPoster.hidden = true;
+      modalPosterFallback.textContent = data.title.charAt(0);
+      modalPosterFallback.hidden = false;
+    }
 
-  if (modalCastSection && modalCastGrid && data.cast && data.cast.length) {
-    modalCastGrid.innerHTML = data.cast
-      .map(
-        (c) => `
-        <div class="cast-chip">
-          <strong>${c.name}</strong>
-          <span>${c.character || ""}</span>
-        </div>`
-      )
-      .join("");
-    modalCastSection.hidden = false;
+    if (modalCastSection && modalCastGrid && data.cast && data.cast.length) {
+      modalCastGrid.innerHTML = data.cast
+        .map(
+          (c) => `
+          <div class="cast-chip">
+            <strong>${c.name}</strong>
+            <span>${c.character || ""}</span>
+          </div>`
+        )
+        .join("");
+      modalCastSection.hidden = false;
+    }
+
+    movieModal.hidden = false;
+    document.body.style.overflow = "hidden";
+  } catch (err) {
+    console.error("Error opening modal:", err);
+    closeMovieModal();
   }
 }
 
@@ -330,5 +339,18 @@ if (movieSearchInput) {
     }
   });
 }
+
+// Footer catalog links -> trigger navbar media toggle
+document.querySelectorAll(".site-footer [data-filter-type]").forEach((link) => {
+  link.addEventListener("click", (e) => {
+    e.preventDefault();
+    const targetType = link.dataset.filterType; // "movie" or "tv"
+    const toggleBtn = document.querySelector(
+      `#mediaToggle .type-btn[data-type="${targetType}"]`
+    );
+    if (toggleBtn) toggleBtn.click();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+});
 
 shuffleBtn.addEventListener("click", loadRecommendations);

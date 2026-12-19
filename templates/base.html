@@ -48,8 +48,6 @@
         </select>
       </div>
 
-      
-
       <div class="media-toggle" id="mediaToggle">
         <button type="button" class="type-btn active" data-type="all">All</button>
         <button type="button" class="type-btn" data-type="movie">Movies</button>
@@ -65,7 +63,35 @@
     </div>
   </header>
 
-  {% block content %}{% endblock %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <h3>DrishyaLAB</h3>
+        <p>Mood-based movie &amp; series discovery powered by K-Means clustering.</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h4>Explore</h4>
+          <a href="#trending">Trending</a>
+          <a href="#recommendations">By Vibe</a>
+          <a href="#search">Search</a>
+        </div>
+        <div>
+          <h4>Catalog</h4>
+          <a href="#" data-filter-type="movie">Movies</a>
+          <a href="#" data-filter-type="tv">TV Series</a>
+          <span class="footer-note">Updated weekly</span>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>&copy; 2026 DrishyaLAB. Built with Flask &amp; scikit-learn.</span>
+    </div>
+  </footer>
 
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
