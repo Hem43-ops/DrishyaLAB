@@ -1,5 +1,5 @@
 from flask import Blueprint, jsonify, request
-from ml_engine.engine import recommend_movies, search_movies
+from ml_engine.engine import recommend_movies, search_movies,get_tv_series
 
 recommend_bp = Blueprint("recommend", __name__, url_prefix="/api")
 
@@ -17,7 +17,16 @@ def recommend():
         top_n = 9
 
     pool_size = top_n * 3 if media_type != "all" else top_n
-
+    if media_type == "tv":
+            movies = get_tv_series(language=lang, genre=genre, top_n=top_n)
+            return jsonify({
+                "mood": mood,
+                "lang": lang,
+                "genre": genre,
+                "type": media_type,
+                "q": query_text,
+                "movies": movies,
+            })
     movies = recommend_movies(
         mood,
         language=lang,
@@ -25,7 +34,7 @@ def recommend():
         top_n=pool_size,
         query_text=query_text,
     )
-
+    
     if media_type in ("movie", "tv"):
         movies = [
             m for m in movies
