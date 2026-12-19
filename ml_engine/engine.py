@@ -1,4 +1,6 @@
 import pickle
+import os
+import requests
 import pandas as pd
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import normalize
@@ -186,6 +188,118 @@ def recommend_movies(
     return [_format_movie_row(row, row["similarity"]) for _, row in picks.iterrows()]
 
 
+
+_tv_cache = {}  # cache per (language, genre, mood) key
+
+TMDB_TV_GENRE_IDS = {
+    "action": "10759",
+    "action & adventure": "10759",
+    "adventure": "10759",
+    "animation": "16",
+    "comedy": "35",
+    "crime": "80",
+    "documentary": "99",
+    "drama": "18",
+    "family": "10751",
+    "fantasy": "10765",
+    "sci-fi": "10765",
+    "science fiction": "10765",
+    "mystery": "9648",
+    "romance": "10749",
+    "thriller": "9648",
+    "horror": "9648",
+    "war": "10768",
+    "history": "18",
+    "music": "10402",
+}
+
+MOOD_TO_TV_GENRES = {
+    "stressed": "35|16|10751",   # Comedy, Animation, Family
+    "sad": "35|18",              # Uplifting Comedy & Drama
+    "bored": "10759|10765",      # Action & Adventure, Sci-Fi & Fantasy
+    "lonely": "18|10751|35",     # Drama, Family, Comedy
+    "inspired": "99|18|10765",   # Documentary, Drama, Fantasy
+    "adventurous": "10759|10765",
+    "thrill": "80|9648",         # Crime, Mystery
+    "chill": "35|16|10751",
+}
+
+
+def get_tv_series(
+    language: str = "All",
+    genre: str = "All",
+    mood: str = "all",
+    top_n: int = 9,
+):
+    """Fetch TV series from TMDB /discover/tv filtered by language, genre, and mood."""
+    api_key = getattr(Config, "TMDB_API_KEY", None) or os.getenv("TMDB_API_KEY")
+    if not api_key:
+        print("Warning: TMDB_API_KEY not found; returning empty TV list.")
+        return []
+
+    lang_code = None
+    if language and language != "All":
+        lang_code = language.strip().lower()[:2]
+
+    g_key = (genre or "").strip().lower()
+    m_key = (mood or "").strip().lower()
+
+    genre_ids = None
+    if g_key and g_key != "all":
+        genre_ids = TMDB_TV_GENRE_IDS.get(g_key)
+    elif m_key and m_key != "all":
+        genre_ids = MOOD_TO_TV_GENRES.get(m_key)
+
+    cache_key = (lang_code or "all", genre_ids or "any")
+    if cache_key in _tv_cache:
+        return _tv_cache[cache_key][:top_n]
+
+    params = {
+        "api_key": api_key,
+        "language": "en-US",
+        "sort_by": "popularity.desc",
+        "page": 1,
+    }
+    if lang_code:
+        params["with_original_language"] = lang_code
+    if genre_ids:
+        params["with_genres"] = genre_ids
+
+    def _fetch(p):
+        res = requests.get("https://api.themoviedb.org/3/discover/tv", params=p, timeout=8)
+        res.raise_for_status()
+        return res.json().get("results", [])
+
+    try:
+        results = _fetch(params)
+        # If a strict language + genre combo has no results, retry with just language
+        if not results and lang_code and genre_ids:
+            fallback_params = {k: v for k, v in params.items() if k != "with_genres"}
+            results = _fetch(fallback_params)
+    except Exception as e:
+        print("TMDB TV discover failed:", e)
+        return []
+
+    shows = []
+    for s in results:
+        poster = (
+            f"https://image.tmdb.org/t/p/w500{s['poster_path']}"
+            if s.get("poster_path")
+            else None
+        )
+        shows.append({
+            "movie_id": int(s["id"]),
+            "title": s.get("name", "Untitled"),
+            "language": (s.get("original_language") or "en").upper(),
+            "mood_label": (mood.title() if m_key and m_key != "all" else "Trending TV"),
+            "match_score": None,
+            "poster_url": poster,
+            "overview": s.get("overview") or "No description available.",
+            "media_type": "tv",
+        })
+
+    _tv_cache[cache_key] = shows
+    return shows[:top_n]
 def search_movies(query: str, limit: int = 12):
     """Case-insensitive substring search by movie title."""
     artifacts, _ = load_pipeline()
